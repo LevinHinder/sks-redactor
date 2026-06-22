@@ -1,0 +1,11 @@
+{
+  "name": "sks-redactor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static, offline face-blur + photographer-credit photo editor. No build step.",
+  "scripts": {
+    "start": "node serve.js",
+    "serve": "node serve.js"
+  }
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#15171A"/>
+  <g fill="none" stroke="#C8A06A" stroke-width="14" stroke-linecap="round">
+    <circle cx="256" cy="256" r="150"/>
+    <path d="M256 56v92M256 364v92M56 256h92M364 256h92"/>
+  </g>
+  <!-- smear streak inside the reticle -->
+  <g>
+    <ellipse cx="256" cy="256" rx="118" ry="70" fill="#C8A06A" opacity="0.10"/>
+    <g stroke="#E0BC86" stroke-linecap="round" opacity="0.85">
+      <line x1="170" y1="238" x2="342" y2="238" stroke-width="9"/>
+      <line x1="184" y1="262" x2="328" y2="262" stroke-width="13"/>
+      <line x1="176" y1="286" x2="336" y2="286" stroke-width="8"/>
+    </g>
+  </g>
+  <circle cx="256" cy="256" r="16" fill="#C8A06A"/>
+</svg>

@@ -1,0 +1,14 @@
+# Private sample photos (real people) — do not publish
+WhatsApp Image*.jpeg
+
+# Internal verification tooling (references local paths)
+test/
+
+# Stray downloads / screenshots in this folder — do not publish
+*.exe
+Screenshot*.png
+
+# Misc
+node_modules/
+.DS_Store
+Thumbs.db

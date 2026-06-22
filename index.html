@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#15171A" />
+  <title>SKS Redactor — face blur &amp; credit</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="statusbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-name">SKS&nbsp;Redactor</span>
+    </div>
+    <div class="status-center">
+      <span id="fileMeta" class="filemeta" aria-live="polite">No photo loaded</span>
+    </div>
+    <div id="capability" class="capability" title="Folder save capability"></div>
+  </header>
+
+  <main class="layout">
+    <aside class="console" aria-label="Controls">
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="idx">01</span> Source</h2>
+        <div class="btn-row">
+          <button id="loadFileBtn" class="btn" type="button">Load photo</button>
+          <button id="openFolderBtn" class="btn" type="button">Open folder</button>
+        </div>
+        <div id="folderNav" class="folder-nav" hidden>
+          <button id="prevBtn" class="nav-arrow" type="button" aria-label="Previous photo">‹</button>
+          <span id="folderCounter" class="counter mono">00 / 00</span>
+          <button id="nextBtn" class="nav-arrow" type="button" aria-label="Next photo">›</button>
+        </div>
+        <p class="hint" id="sourceHint">Drop an image anywhere, or open a folder to step through it.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="idx">02</span> Reticle</h2>
+        <div class="readouts">
+          <div class="readout"><span class="readout-label">Bearing</span><span id="roBearing" class="readout-val mono">—</span></div>
+          <div class="readout"><span class="readout-label">Size</span><span id="roSize" class="readout-val mono">—</span></div>
+        </div>
+
+        <label class="slider-field">
+          <span class="slider-head"><span>Intensity</span><span id="roIntensity" class="mono">60</span></span>
+          <input id="intensity" class="slider" type="range" min="0" max="100" value="60" />
+        </label>
+
+        <label class="slider-field">
+          <span class="slider-head"><span>Spread</span><span id="roSoftness" class="mono">20</span></span>
+          <input id="softness" class="slider" type="range" min="0" max="100" value="20" />
+        </label>
+
+        <label class="slider-field">
+          <span class="slider-head"><span>Edge</span><span id="roFeather" class="mono">40</span></span>
+          <input id="feather" class="slider" type="range" min="0" max="100" value="40" />
+        </label>
+
+        <p class="hint" id="ovalCount">click a face to add an oval</p>
+        <p class="hint">Click empty space to <strong>add</strong> an oval · click an oval's <strong>center</strong> to select &amp; move · drag edges to resize, arrow to aim · <kbd>Delete</kbd> removes the selected one.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="idx">03</span> Credit</h2>
+        <label class="text-field">
+          <span class="field-label">Photographer</span>
+          <input id="creditName" class="text-input" type="text" placeholder="name" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="credit-preview">
+          <span class="credit-fixed">© by </span><span id="creditEcho" class="credit-var">…</span><span class="credit-fixed"> for SKS</span>
+        </div>
+        <p class="hint">Stamped identically in the bottom-right of every photo.</p>
+      </section>
+
+      <section class="panel panel--output">
+        <h2 class="panel-title"><span class="idx">04</span> Output</h2>
+        <button id="saveBtn" class="btn btn--primary" type="button" disabled>Save to /edited</button>
+        <button id="saveAllBtn" class="btn" type="button" hidden>Save all → /edited</button>
+        <p class="hint" id="outputHint">Writes a copy into an <code>edited</code> subfolder. Originals are untouched.</p>
+      </section>
+
+      <footer class="console-foot">
+        <span class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> step photos · <kbd>S</kbd> save</span>
+        <span id="renderMode" class="render-mode mono"></span>
+      </footer>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="Photo">
+      <canvas id="view" class="layer"></canvas>
+      <canvas id="overlay" class="layer" tabindex="0"></canvas>
+      <div class="dropzone" id="dropHint">
+        <div class="dropzone-inner">
+          <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+            <rect x="6" y="10" width="36" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="17" cy="20" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M9 34l9-9 6 6 7-8 8 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <p class="dropzone-title">Drop a photo to begin</p>
+          <p class="dropzone-sub">or use <strong>Load photo</strong> / <strong>Open folder</strong></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <input id="fileInput" type="file" accept="image/*" hidden />
+  <input id="dirInputFallback" type="file" accept="image/*" multiple webkitdirectory hidden />
+
+  <!-- Classic (non-module) guard: runs even when modules are blocked on file://. -->
+  <script>
+    if (location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', function () {
+        var d = document.createElement('div');
+        d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#15171A;color:#E8E6E1;'
+          + 'display:flex;align-items:center;justify-content:center;text-align:center;'
+          + 'font:16px system-ui,sans-serif;padding:6vw';
+        d.innerHTML = '<div style="max-width:520px">'
+          + '<h2 style="color:#C8A06A;margin:0 0 12px">Open it through the server, not the file</h2>'
+          + '<p style="line-height:1.6;color:#B7BCC4">This app has to be served over <b>http://localhost</b> '
+          + '— opened directly as a file the browser blocks its scripts and image access.</p>'
+          + '<p style="line-height:1.6;color:#B7BCC4">Double-click <b style="color:#E8E6E1">Launch SKS Redactor.bat</b> '
+          + 'in this folder, or run <code style="color:#E0BC86">py -m http.server 8137</code> here and visit '
+          + '<b style="color:#E8E6E1">http://localhost:8137</b>.</p></div>';
+        document.body.appendChild(d);
+      });
+    }
+  </script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
