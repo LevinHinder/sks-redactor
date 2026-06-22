@@ -12,12 +12,12 @@ export function creditText(name) {
 // Draw the credit into `ctx`, positioned inside the rect (x, y, w, h) which
 // describes where the image sits in the target canvas (CSS px for preview,
 // image px for export).
-export function drawCredit(ctx, name, x, y, w, h) {
+// sizeFrac = font height as a fraction of the image height; opacity = 0..1.
+export function drawCredit(ctx, name, x, y, w, h, sizeFrac = 0.0225, opacity = 0.95) {
   const text = creditText(name);
-  if (!text) return;
+  if (!text || opacity <= 0) return;
 
-  const size = Math.max(11, Math.round(h * 0.022));
-  // Smaller margins sit the credit closer to the corner (lower + further right).
+  const size = Math.max(8, Math.round(h * sizeFrac));
   const marginX = Math.round(h * 0.018);
   const marginY = Math.round(h * 0.014);
   const tx = x + w - marginX;
@@ -29,17 +29,11 @@ export function drawCredit(ctx, name, x, y, w, h) {
   ctx.textAlign = 'right';
   ctx.textBaseline = 'alphabetic';
 
-  // Thin dark outline keeps it legible on bright backgrounds.
-  ctx.lineWidth = Math.max(1, size * 0.11);
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = 'rgba(0,0,0,0.40)';
-  ctx.strokeText(text, tx, ty);
-
-  // Soft shadow + bright fill.
-  ctx.shadowColor = 'rgba(0,0,0,0.55)';
-  ctx.shadowBlur = Math.max(2, size * 0.18);
+  // No hard outline — just a faint soft shadow (fading with opacity) for legibility.
+  ctx.shadowColor = `rgba(0,0,0,${(0.4 * opacity).toFixed(3)})`;
+  ctx.shadowBlur = Math.max(2, size * 0.16);
   ctx.shadowOffsetY = Math.max(1, size * 0.04);
-  ctx.fillStyle = 'rgba(208,208,208,0.95)'; // soft gray, not pure white
+  ctx.fillStyle = `rgba(210,210,210,${opacity})`;
   ctx.fillText(text, tx, ty);
   ctx.restore();
 }

@@ -28,6 +28,8 @@ $('renderMode').textContent = 'CPU';
 const overlay = createOverlay(overlayCanvas, onOverlayChange);
 
 const activeParams = () => (state.selected >= 0 ? state.ovals[state.selected] : state.template);
+const creditSizeFrac = () => (state.creditSize / 100) * 0.045; // 0-100 -> 0-4.5% of height
+const creditOpacityVal = () => state.creditOpacity / 100;
 
 // ---------- paint loop ----------
 let rafPending = false;
@@ -77,7 +79,7 @@ function paint() {
   viewCtx.imageSmoothingQuality = 'high';
   viewCtx.drawImage(renderer.canvas, 0, 0, renderer.canvas.width, renderer.canvas.height,
     ox, oy, w * scale, h * scale);
-  drawCredit(viewCtx, state.creditName, ox, oy, w * scale, h * scale);
+  drawCredit(viewCtx, state.creditName, ox, oy, w * scale, h * scale, creditSizeFrac(), creditOpacityVal());
 
   overlay.draw();
   updateReadouts();
@@ -112,6 +114,10 @@ function syncControls() {
   $('feather').value = a.feather;
   $('creditName').value = state.creditName;
   $('creditEcho').textContent = state.creditName.trim() || '…';
+  $('creditSize').value = state.creditSize;
+  $('creditOpacity').value = state.creditOpacity;
+  $('roCreditSize').textContent = Math.round(state.creditSize);
+  $('roCreditOpacity').textContent = Math.round(state.creditOpacity);
 }
 
 // ---------- image loading ----------
@@ -237,7 +243,7 @@ async function doSave() {
     octx.imageSmoothingEnabled = true;
     octx.imageSmoothingQuality = 'high';
     octx.drawImage(renderer.canvas, 0, 0, renderer.canvas.width, renderer.canvas.height, 0, 0, outW, outH);
-    drawCredit(octx, state.creditName, 0, 0, outW, outH);
+    drawCredit(octx, state.creditName, 0, 0, outW, outH, creditSizeFrac(), creditOpacityVal());
 
     const { type, quality } = outputType(state.image.name);
     const blob = await canvasToBlob(out, type, quality);
@@ -274,7 +280,7 @@ async function renderEditedBlob(img, ovals, name) {
   const c = out.getContext('2d');
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(bulkRenderer.canvas, 0, 0, bulkRenderer.canvas.width, bulkRenderer.canvas.height, 0, 0, outW, outH);
-  drawCredit(c, state.creditName, 0, 0, outW, outH);
+  drawCredit(c, state.creditName, 0, 0, outW, outH, creditSizeFrac(), creditOpacityVal());
   const { type, quality } = outputType(name);
   return canvasToBlob(out, type, quality);
 }
@@ -352,6 +358,14 @@ $('creditName').addEventListener('input', (e) => {
   schedule();
 });
 $('creditName').addEventListener('change', persist);
+
+function bindCreditSlider(id, key, roId) {
+  const el = $(id);
+  el.addEventListener('input', () => { state[key] = Number(el.value); $(roId).textContent = Math.round(el.value); schedule(); });
+  el.addEventListener('change', persist);
+}
+bindCreditSlider('creditSize', 'creditSize', 'roCreditSize');
+bindCreditSlider('creditOpacity', 'creditOpacity', 'roCreditOpacity');
 
 $('loadFileBtn').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', (e) => {

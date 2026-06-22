@@ -13,6 +13,8 @@ const DEFAULTS = {
   softness: 50,   // 50 == the old "0" thin smear; below 50 is thinner, above widens
   feather: 80,
   creditName: '',
+  creditSize: 50,    // slider 0-100 -> font size as % of image height
+  creditOpacity: 95, // slider 0-100 -> text opacity
 };
 
 export const state = {
@@ -23,6 +25,8 @@ export const state = {
   selected: -1,         // index into ovals, or -1
   template: { ...DEFAULTS }, // settings applied to newly created ovals
   creditName: '',
+  creditSize: 50,
+  creditOpacity: 95,
   folder: { dirHandle: null, items: [], index: -1, mode: 'none', edits: {} },
 };
 
@@ -37,6 +41,7 @@ export function persist() {
     rxFrac: t.rxFrac, ryFrac: t.ryFrac, angle: t.angle,
     intensity: t.intensity, softness: t.softness, feather: t.feather,
     creditName: state.creditName,
+    creditSize: state.creditSize, creditOpacity: state.creditOpacity,
   };
   try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch { /* private mode */ }
 }
@@ -46,6 +51,8 @@ export function initForImage() {
   const p = readPersisted();
   state.template = { ...p };
   state.creditName = p.creditName || '';
+  state.creditSize = typeof p.creditSize === 'number' ? p.creditSize : 50;
+  state.creditOpacity = typeof p.creditOpacity === 'number' ? p.creditOpacity : 95;
   state.ovals = [];
   state.selected = -1;
 }
